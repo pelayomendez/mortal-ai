@@ -35,10 +35,17 @@ runs**. Mechanism, not manners.
 ## Install
 
 ```bash
-pipx install mortal-ai        # recommended
-# or, from source:
+# Homebrew (via tap)
+brew install pelayomendez/tap/mortal-ai
+
+# or pipx
+pipx install mortal-ai
+
+# or from source
 pip install -e .
 ```
+
+The command is `mortal`; the package/formula is `mortal-ai`.
 
 ## Use it — two commands to live by
 
