@@ -10,7 +10,7 @@ class MortalAi < Formula
   desc "A dead-simple mortality layer for AI agents (whisperd Clock Anchor peripheral)"
   homepage "https://github.com/pelayomendez/mortal-ai"
   url "https://github.com/pelayomendez/mortal-ai/archive/refs/tags/v0.1.0.tar.gz"
-  sha256 "35c26e1cbac0605250467b72a43fdfbea1d4f00d1a03d9aea229baa63baa6832"
+  sha256 "d4d957975853bf803a65f46b94085f241e8c7b00b4902c7c0c63516379733ed7"
   license "MIT"
 
   depends_on "python@3.13"
