@@ -19,7 +19,8 @@ classifiers = [
 dependencies = []
 
 [project.urls]
-Homepage = "https://github.com/lonkr/whisperd"
+Homepage = "https://github.com/pelayomendez/mortal-ai"
+Repository = "https://github.com/pelayomendez/mortal-ai"
 Upstream = "https://github.com/lonkr/whisperd"
 
 [project.scripts]
