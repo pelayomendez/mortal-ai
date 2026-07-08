@@ -1,0 +1,12 @@
+# mortal runtime state
+.mortal/
+
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.venv/
+venv/

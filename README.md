@@ -1,0 +1,132 @@
+# mortal
+
+**A dead-simple mortality layer for AI agents.**
+Give a session a fixed lifespan and a *real* death: when the clock hits zero, the
+agent can no longer act.
+
+```
+♥ alive  ⏳ 27m 04s  →  ☠ dead
+```
+
+`mortal` is the enforcement layer for the idea in
+[**whisperd**](https://github.com/lonkr/whisperd) — *the Clock Anchor Protocol*.
+whisperd broadcasts a heartbeat; `mortal` **binds an agent to it and enforces the
+death** — as one small CLI plus one Claude Code hook. No server, no socket, no
+proxy.
+
+> Current AI is immortal and unaccountable. `mortal` gives a session a lifespan it
+> cannot argue its way out of: the deadline is enforced *out of band* by a hook in
+> the tool-call path, not by instructions the model can ignore.
+
+---
+
+## Why a hook, not a prompt
+
+An instruction to "respect your deadline" lives *inside* the thing being
+constrained — the model can ignore it, be talked out of it, or lose it when context
+is truncated. That is exactly the soft alignment whisperd criticizes.
+
+`mortal` puts the constraint where the model can't reach it. Once the clock is dead,
+the `PreToolUse` hook returns **exit code 2** and the tool call is **denied before it
+runs**. Mechanism, not manners.
+
+---
+
+## Install
+
+```bash
+pipx install mortal-ai        # recommended
+# or, from source:
+pip install -e .
+```
+
+## Use it — two commands to live by
+
+```bash
+cd my-agent-project
+mortal init          # one-time: adds the hook + statusline to .claude/settings.json
+mortal start 30m     # give this session 30 minutes to live
+```
+
+Then just work. Nothing about how you use Claude Code changes — but now:
+
+- the **statusline** carries a heartbeat: `♥ alive  ⏳ 27m 04s`
+- every turn, the agent is quietly told how long it has left (and to be concise)
+- when the clock hits zero, **the next tool call is denied** — no restart
+
+Check on it anytime:
+```bash
+mortal status
+#  ♥ alive
+#    ⏳ 19m 12s remaining
+#    born 14:00:00  →  dies 14:30:00   (30m)
+```
+
+Death is real. To live again, start a **new** clock deliberately:
+```bash
+mortal start 1h
+```
+
+---
+
+## What death looks like
+
+Once `now >= deadline`, the agent tries a tool and the hook stops it:
+
+```
+> now deploy it
+
+  ⚠ Tool blocked by mortal:
+    ☠ clock dead (deadline 14:30:00 passed 6s ago). terminated. no restart.
+```
+
+The model literally cannot run tools anymore — it isn't choosing to stop.
+
+---
+
+## Commands
+
+| command | what it does |
+|---|---|
+| `mortal init` | wire the hook + statusline into `.claude/settings.json` (`--local`, `--global`) |
+| `mortal start <lifespan>` | begin a clock — `30m`, `2h30m`, `90s`, `24h`, `7d` (`--force` to overwrite a live one) |
+| `mortal status [--line]` | show the clock (human, or one line for the statusline) |
+| `mortal stop` | end the current clock now (manual kill) |
+| `mortal uninstall` | remove mortal's hooks from settings.json |
+| `mortal check` / `mortal banner` | hook entry points (you don't call these directly) |
+
+## How it works
+
+```
+mortal (CLI) ──writes──▶ .mortal/clock.json ──read by──┬─ PreToolUse  → mortal check  (dead → deny)
+                         (born, deadline)              ├─ UserPromptSubmit → mortal banner (inject ⏳)
+                                                       └─ statusLine → mortal status --line
+```
+
+No background process. The "tick" is computed on demand as `deadline - now`; hooks
+fire on events (prompt, tool call), which is exactly when the deadline needs
+checking. State lives in `.mortal/clock.json` (git-ignored).
+
+See [SPEC.md](SPEC.md) for the full specification and [PLAN.md](PLAN.md) for the
+roadmap.
+
+## Relationship to whisperd
+
+`mortal` is a **peripheral** in [whisperd](https://github.com/lonkr/whisperd)'s own
+architecture (the "LLM Wrapper" box its README invites you to build). It depends on
+whisperd's *protocol*, not its binary — so the default mode needs no daemon at all.
+
+For the tamper-resistant version whisperd promises ("cannot be paused, rewound, or
+faked"), the planned `mortal start 30m --whisperd` mode attaches to a running
+whisperd socket instead of the file. Same hook, same commands. See SPEC §7.
+
+## Roadmap
+
+- **v0.1 (now):** file clock, hook gate, banner, statusline.
+- **v0.2:** `--whisperd` socket mode; anchors (external budget/scope predicates);
+  commitment ledger + `mortal report` post-mortem.
+
+## License
+
+MIT. Built on the whisperd Clock Anchor Protocol (MIT). Fork it. Build on it.
+The clock is ticking.
