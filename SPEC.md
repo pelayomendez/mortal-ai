@@ -237,6 +237,15 @@ Trade-off table:
 - Commitment ledger: `mortal commit "<promise>"`, reconciled at death.
 - `mortal report` post-mortem (kept vs broken, tokens/tick, cause of death).
 
+### v0.3 (multi-harness)
+- `mortal init` writers for other agent runners beyond Claude Code (Codex CLI,
+  Cursor/Cline, and a generic shell-wrapper fallback).
+- The clock and `mortal check` (exit 0 alive / exit 2 dead) are unchanged; only the
+  binding differs per harness.
+- Hard requirement for real (non-advisory) enforcement: the harness must let an
+  external command veto a tool call **before it runs**. Harnesses without that
+  degrade to advisory-only (banner/statusline).
+
 ### Explicit non-goals
 - No HTTP/API proxy (rejected as too complex for the value).
 - No model/prompt changes; `mortal` never sees model weights or content.

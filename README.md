@@ -32,6 +32,31 @@ runs**. Mechanism, not manners.
 
 ---
 
+## Supported agents
+
+The clock itself is agent-agnostic — `mortal check` just returns **exit 0 (alive)** or
+**exit 2 (dead)**, and the state is plain JSON with no model or API dependency. What is
+harness-specific is the *binding*: how that exit code actually stops the agent.
+
+Real enforcement requires a harness that lets an external command **veto a tool call
+before it runs**. Where that exists, mortal is a true gate; where it doesn't, it
+degrades to advisory-only (banner + statusline) — which is exactly the "manners, not
+mechanism" trap this project exists to avoid.
+
+| Harness | Pre-tool veto? | Status |
+|---|---|---|
+| **Claude Code** | yes (`PreToolUse` hook) | ✅ shipped |
+| Codex CLI / OpenAI | partial | planned |
+| Cursor / Cline / other runners | varies | planned |
+| Any agent behind a shell wrapper | via wrapper calling `mortal check` | planned (generic fallback) |
+
+> mortal is coupled to the **harness** (Claude Code), not to Claude the model — it works
+> with any model Claude Code runs. Supporting another agent means writing a new
+> installer that wires `mortal check` into that harness's pre-tool hook; the clock
+> underneath is unchanged.
+
+---
+
 ## Install
 
 ```bash
@@ -129,9 +154,12 @@ whisperd socket instead of the file. Same hook, same commands. See SPEC §7.
 
 ## Roadmap
 
-- **v0.1 (now):** file clock, hook gate, banner, statusline.
+- **v0.1 (now):** file clock, hook gate, banner, statusline (Claude Code).
 - **v0.2:** `--whisperd` socket mode; anchors (external budget/scope predicates);
   commitment ledger + `mortal report` post-mortem.
+- **v0.3:** multi-harness support — `mortal init` writers for other agent runners
+  (Codex CLI, Cursor/Cline, and a generic shell-wrapper fallback), so the gate binds
+  to any harness that can veto a tool call before it runs.
 
 ## License
 
