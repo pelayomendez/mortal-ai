@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/icon-sticker.png" width="128" alt=""></p>
+
 # mortal
 
 **A dead-simple mortality layer for AI agents.**
